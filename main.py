@@ -1,40 +1,36 @@
-"""Produce one deterministic warning label and store it for the entry."""
+"""Emit one machine-voiced warning label as a deterministic entry."""
 
 from pathlib import Path
 
-LABEL_TEXT = (
-    "WARNING: Subject asked AI for honest advice at 00:17, received it in 4 seconds, "
-    "then spent 58 minutes defending the worse option."
-)
+LABEL = "WARNING: 7:42 AM subject texted 'on my way'; location unchanged 17 minutes, shoes still unworn, sofa dent deepening: travel status: imaginary."
 
-OUTPUT_TARGET = Path("/output/entry.txt")
-LOCAL_TARGET = Path("entry.txt")
+PRIMARY_OUTPUT = Path("/output/entry.txt")
+FALLBACK_OUTPUT = Path("entry.txt")
 
 
-def ensure_valid(candidate: str) -> str:
-    if candidate is None or candidate.strip() == "":
-        raise ValueError("label text must not be empty")
-    if "\n" in candidate or "\r" in candidate:
-        raise ValueError("label text must occupy a single line")
-    size = len(candidate)
-    if size < 1 or size > 200:
-        raise ValueError("label text must contain 1 to 200 characters")
-    return candidate
+def validate(text: str) -> str:
+    if not text:
+        raise ValueError("label must not be empty")
+    if "\n" in text or "\r" in text:
+        raise ValueError("label must be a single line")
+    if not 1 <= len(text) <= 200:
+        raise ValueError("label must be 1-200 characters long")
+    return text
 
 
-def persist(value: str) -> None:
+def save(text: str) -> None:
     try:
-        OUTPUT_TARGET.parent.mkdir(parents=True, exist_ok=True)
-        OUTPUT_TARGET.write_text(value, encoding="utf-8")
+        PRIMARY_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        PRIMARY_OUTPUT.write_text(text, encoding="utf-8")
     except OSError:
-        LOCAL_TARGET.write_text(value, encoding="utf-8")
+        FALLBACK_OUTPUT.write_text(text, encoding="utf-8")
 
 
-def run() -> None:
-    final_text = ensure_valid(LABEL_TEXT)
-    persist(final_text)
-    print(final_text)
+def main() -> None:
+    text = validate(LABEL)
+    save(text)
+    print(text)
 
 
 if __name__ == "__main__":
-    run()
+    main()
