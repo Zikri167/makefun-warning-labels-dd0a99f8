@@ -1,41 +1,40 @@
-"""Emit a single machine-written warning label for the entry file."""
+"""Produce one deterministic warning label and store it for the entry."""
 
 from pathlib import Path
 
-LABEL = (
-    "WARNING: Subject hesitated 14 seconds, missed two crosswalk tiles; "
-    "diagnosis: humanity not detected."
+LABEL_TEXT = (
+    "WARNING: Subject asked AI for honest advice at 00:17, received it in 4 seconds, "
+    "then spent 58 minutes defending the worse option."
 )
 
-PRIMARY_PATH = Path("/output/entry.txt")
-FALLBACK_PATH = Path.cwd() / "entry.txt"
+OUTPUT_TARGET = Path("/output/entry.txt")
+LOCAL_TARGET = Path("entry.txt")
 
 
-def check_label(text: str) -> str:
-    if not text or not text.strip():
-        raise ValueError("label must not be empty")
-    if "\n" in text or "\r" in text:
-        raise ValueError("label must fit on one line")
-    if not 1 <= len(text) <= 200:
-        raise ValueError("label length must be between 1 and 200 characters")
-    return text
+def ensure_valid(candidate: str) -> str:
+    if candidate is None or candidate.strip() == "":
+        raise ValueError("label text must not be empty")
+    if "\n" in candidate or "\r" in candidate:
+        raise ValueError("label text must occupy a single line")
+    size = len(candidate)
+    if size < 1 or size > 200:
+        raise ValueError("label text must contain 1 to 200 characters")
+    return candidate
 
 
-def write_label(text: str) -> Path:
+def persist(value: str) -> None:
     try:
-        PRIMARY_PATH.parent.mkdir(parents=True, exist_ok=True)
-        PRIMARY_PATH.write_text(text, encoding="utf-8")
-        return PRIMARY_PATH
+        OUTPUT_TARGET.parent.mkdir(parents=True, exist_ok=True)
+        OUTPUT_TARGET.write_text(value, encoding="utf-8")
     except OSError:
-        FALLBACK_PATH.write_text(text, encoding="utf-8")
-        return FALLBACK_PATH
+        LOCAL_TARGET.write_text(value, encoding="utf-8")
 
 
-def main() -> None:
-    text = check_label(LABEL)
-    write_label(text)
-    print(text)
+def run() -> None:
+    final_text = ensure_valid(LABEL_TEXT)
+    persist(final_text)
+    print(final_text)
 
 
 if __name__ == "__main__":
-    main()
+    run()
